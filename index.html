@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A1 German Irregular Verbs Challenge</title>
+<style>
+:root{--ink:#182235;--muted:#667085;--blue:#3157c8;--pale:#eef3ff;--green:#137547;--red:#b42318;--line:#e4e8f0;--bg:#f6f8fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif}
+header{background:linear-gradient(120deg,#243f91,#5578dc);color:white;padding:26px 18px}
+.wrap{max-width:1050px;margin:auto;padding:0 16px}h1{margin:0 0 5px;font-size:clamp(24px,4vw,34px)}header p{margin:0;opacity:.92}
+main{padding:22px 0 50px}.panel,.question,.scorebox{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 12px #1725540a}
+h2{font-size:21px;margin:0 0 12px}h3{font-size:17px;margin:0 0 10px}.muted{color:var(--muted);font-size:14px}
+input[type=text],input[type=password],select{width:100%;max-width:420px;padding:11px 12px;border:1px solid #cbd3e1;border-radius:9px;font-size:16px;background:white}
+button{border:0;border-radius:9px;padding:11px 16px;background:var(--blue);color:white;font-weight:700;font-size:15px;cursor:pointer}
+button.secondary{background:#e9edfa;color:#243f91}button.danger{background:#a52a2a}button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.qnum{font-weight:700;color:#3157c8;margin-right:6px}.prompt{font-weight:700;margin:7px 0}
+.answer{margin-top:8px}.answer input{max-width:100%}.options{display:grid;gap:8px;margin-top:10px}
+.option{border:1px solid var(--line);border-radius:9px;padding:9px 12px;display:flex;gap:9px;align-items:center;cursor:pointer}.option input{width:auto}
+.feedback{font-size:14px;font-weight:700;margin-top:8px}.correct{color:var(--green)}.wrong{color:var(--red)}
+.translation{display:none;margin-top:7px;padding:8px 10px;background:#f0f7f3;border-radius:8px;color:#145c39;font-size:14px}
+.section{margin:24px 0 10px}.progress{height:10px;background:#e8ecf5;border-radius:20px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;width:0;background:#3157c8}
+.scoregrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.metric{background:#f5f7fc;border-radius:10px;padding:12px}.metric strong{display:block;font-size:23px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{background:#f5f7fc}
+.hidden{display:none!important}.pill{display:inline-block;background:#edf1ff;color:#2949a6;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:15px}
+@media(max-width:600px){.panel,.question{padding:14px}button{width:100%}.row button{width:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>A1 – Unregelmäßige Verben</h1><p>Irregular verbs challenge · Einzelarbeit · Automatic checking</p></div></header>
+<main class="wrap">
+<section class="panel" id="joinPanel">
+ <h2>Student entry</h2><p class="muted">No student account needed. Enter your name to start. Use the same device/browser if you want your progress to be saved here.</p>
+ <div class="row"><input id="studentName" type="text" maxlength="35" placeholder="Enter your name"><button id="startBtn">Start exercise</button></div>
+ <p class="muted" id="joinMsg"></p>
+</section>
+
+<section id="studentArea" class="hidden">
+ <section class="scorebox">
+  <div class="row" style="justify-content:space-between"><div><strong id="welcome"></strong><div class="muted">Your personal progress</div></div><span class="pill" id="statusPill">In progress</span></div>
+  <div class="progress"><span id="progressBar"></span></div>
+  <div class="scoregrid">
+   <div class="metric"><strong id="scoreNow">0</strong><span class="muted">Correct answers</span></div>
+   <div class="metric"><strong id="doneNow">0/70</strong><span class="muted">Completed correctly</span></div>
+   <div class="metric"><strong id="percentNow">0%</strong><span class="muted">Accuracy</span></div>
+  </div>
+ </section>
+ <div class="panel"><h2>Instructions</h2><ul class="muted"><li>Answer every question. You must enter the correct answer to complete it.</li><li>On your first check, you may see the correct answer if you are wrong. On later checks, the answer is not shown—try again.</li><li>English meanings appear only after you answer that question correctly.</li><li>Your score increases once per question, not for repeated attempts.</li></ul></div>
+ <div id="exercise"></div>
+ <section class="panel">
+  <h2>Finish</h2><p class="muted">You can finish only after all questions are correct.</p>
+  <button id="finishBtn" disabled>Complete challenge</button><span id="finishMsg" class="muted"></span>
+ </section>
+</section>
+
+<section class="panel" id="leaderPanel">
+ <div class="row" style="justify-content:space-between"><div><h2>Live class scoreboard</h2><p class="muted">Updates on this browser when students complete answers.</p></div><button class="secondary" id="refreshBoard">Refresh</button></div>
+ <div id="leaderboard"><p class="muted">No student results yet.</p></div>
+</section>
+
+<section class="panel">
+ <h2>Teacher area</h2><p class="muted">Teacher login is for viewing class results and resetting the local scoreboard. Change the demo PIN in the HTML before sharing it with students.</p>
+ <div id="teacherLogin" class="row"><input type="password" id="teacherPin" placeholder="Teacher PIN"><button id="loginBtn">Teacher login</button></div>
+ <p id="teacherMsg" class="muted"></p>
+ <div id="teacherArea" class="hidden">
+  <div class="row" style="justify-content:space-between"><strong>Teacher dashboard</strong><button class="danger" id="resetBtn">Reset all class results</button></div>
+  <p class="muted">This dashboard and scoreboard use this browser's local storage. A shared cross-device live scoreboard needs a database/backend.</p>
+  <div id="teacherTable"></div>
+  <button class="secondary" id="logoutBtn">Log out</button>
+ </div>
+</section>
+</main>
+<footer>A1 German practice · du / er / sie / es focus</footer>
+<script>
+const TEACHER_PIN = "2468"; // Change this PIN before publishing.
+const sections = [
+{title:"Part 1 – A → Ä (Umlaut change)",items:[
+{type:"text",q:"fahren → du",a:"fährst",en:"You drive / travel."},{type:"text",q:"fahren → er",a:"fährt",en:"He drives / travels."},
+{type:"text",q:"schlafen → du",a:"schläfst",en:"You sleep."},{type:"text",q:"schlafen → sie (she)",a:"schläft",en:"She sleeps."},
+{type:"text",q:"tragen → du",a:"trägst",en:"You carry / wear."},{type:"text",q:"tragen → er",a:"trägt",en:"He carries / wears."},
+{type:"text",q:"laufen → du",a:"läufst",en:"You run / walk."},{type:"text",q:"laufen → sie (she)",a:"läuft",en:"She runs / walks."},
+{type:"text",q:"fallen → du",a:"fällst",en:"You fall."},{type:"text",q:"halten → er",a:"hält",en:"He holds / stops."},
+{type:"text",q:"waschen → du",a:"wäschst",en:"You wash."},{type:"text",q:"wachsen → er",a:"wächst",en:"He grows."}]},
+{title:"Part 2 – E → I",items:[
+{type:"text",q:"sprechen → du",a:"sprichst",en:"You speak."},{type:"text",q:"sprechen → er",a:"spricht",en:"He speaks."},
+{type:"text",q:"helfen → du",a:"hilfst",en:"You help."},{type:"text",q:"helfen → sie (she)",a:"hilft",en:"She helps."},
+{type:"text",q:"treffen → du",a:"triffst",en:"You meet."},{type:"text",q:"treffen → er",a:"trifft",en:"He meets."},
+{type:"text",q:"essen → du",a:"isst",en:"You eat."},{type:"text",q:"essen → sie (she)",a:"isst",en:"She eats."},
+{type:"text",q:"nehmen → du",a:"nimmst",en:"You take."},{type:"text",q:"nehmen → er",a:"nimmt",en:"He takes."},
+{type:"text",q:"geben → du",a:"gibst",en:"You give."},{type:"text",q:"geben → sie (she)",a:"gibt",en:"She gives."},
+{type:"text",q:"vergessen → du",a:"vergisst",en:"You forget."},{type:"text",q:"vergessen → er",a:"vergisst",en:"He forgets."}]},
+{title:"Part 3 – E → IE",items:[
+{type:"text",q:"lesen → du",a:"liest",en:"You read."},{type:"text",q:"lesen → er",a:"liest",en:"He reads."},
+{type:"text",q:"sehen → du",a:"siehst",en:"You see."},{type:"text",q:"sehen → sie (she)",a:"sieht",en:"She sees."},
+{type:"text",q:"empfehlen → du",a:"empfiehlst",en:"You recommend."},{type:"text",q:"empfehlen → er",a:"empfiehlt",en:"He recommends."},
+{type:"text",q:"stehlen → du",a:"stiehlst",en:"You steal."},{type:"text",q:"stehlen → sie (she)",a:"stiehlt",en:"She steals."}]},
+{title:"Part 4 – Mixed irregular verbs",items:[
+{type:"text",q:"du ________ (fahren)",a:"fährst",en:"You drive / travel."},{type:"text",q:"er ________ (sprechen)",a:"spricht",en:"He speaks."},
+{type:"text",q:"sie ________ (lesen)",a:"liest",en:"She reads."},{type:"text",q:"du ________ (essen)",a:"isst",en:"You eat."},
+{type:"text",q:"er ________ (schlafen)",a:"schläft",en:"He sleeps."},{type:"text",q:"du ________ (sehen)",a:"siehst",en:"You see."},
+{type:"text",q:"sie ________ (nehmen)",a:"nimmt",en:"She takes."},{type:"text",q:"er ________ (laufen)",a:"läuft",en:"He runs / walks."},
+{type:"text",q:"du ________ (helfen)",a:"hilfst",en:"You help."},{type:"text",q:"sie ________ (tragen)",a:"trägt",en:"She carries / wears."},
+{type:"text",q:"er ________ (geben)",a:"gibt",en:"He gives."},{type:"text",q:"du ________ (treffen)",a:"triffst",en:"You meet."},
+{type:"text",q:"sie ________ (waschen)",a:"wäscht",en:"She washes."},{type:"text",q:"er ________ (halten)",a:"hält",en:"He holds / stops."},
+{type:"text",q:"du ________ (vergessen)",a:"vergisst",en:"You forget."}]},
+{title:"Part 5 – Choose the correct answer",items:[
+{type:"choice",q:"Du _____ Deutsch.",a:"sprichst",opts:["sprech st","sprichst","spricht"],en:"You speak German."},
+{type:"choice",q:"Er _____ ein Buch.",a:"liest",opts:["liest","lest","lesen"],en:"He reads a book."},
+{type:"choice",q:"Du _____ nach Hause.",a:"fährst",opts:["fahrst","fährst","fährt"],en:"You travel home."},
+{type:"choice",q:"Sie _____ einen Apfel. (she)",a:"isst",opts:["esst","isst","essen"],en:"She eats an apple."},
+{type:"choice",q:"Er _____ seiner Mutter.",a:"hilft",opts:["hilft","helft","hilfst"],en:"He helps his mother."},
+{type:"choice",q:"Du _____ gut.",a:"schläfst",opts:["schlafst","schläfst","schläft"],en:"You sleep well."},
+{type:"choice",q:"Er _____ den Bus.",a:"nimmt",opts:["nehmt","nimmt","nimmst"],en:"He takes the bus."},
+{type:"choice",q:"Du _____ deine Freunde.",a:"triffst",opts:["triffst","trifft","trefft"],en:"You meet your friends."},
+{type:"choice",q:"Sie _____ sehr schnell. (she)",a:"läuft",opts:["läuft","lauft","läufst"],en:"She runs very fast."},
+{type:"choice",q:"Er _____ seine Tasche.",a:"trägt",opts:["trägt","trägst","tragen"],en:"He carries his bag."}]},
+{title:"Part 6 – Arrange the words (Satzbau)",items:[
+{type:"text",q:"ein Buch / liest / du",a:"du liest ein buch",en:"You read a book."},{type:"text",q:"Fußball / spielt / er",a:"er spielt fußball",en:"He plays football."},
+{type:"text",q:"nach Berlin / fährt / sie",a:"sie fährt nach berlin",en:"She travels to Berlin."},{type:"text",q:"einen Apfel / isst / er",a:"er isst einen apfel",en:"He eats an apple."},
+{type:"text",q:"gut / schläfst / du",a:"du schläfst gut",en:"You sleep well."},{type:"text",q:"seiner Mutter / hilft / er",a:"er hilft seiner mutter",en:"He helps his mother."},
+{type:"text",q:"Wasser / trinkt / sie",a:"sie trinkt wasser",en:"She drinks water."},{type:"text",q:"ein Auto / nimmt / er",a:"er nimmt ein auto",en:"He takes a car."},
+{type:"text",q:"schnell / läufst / du",a:"du läufst schnell",en:"You run quickly."},{type:"text",q:"seine Freunde / trifft / er",a:"er trifft seine freunde",en:"He meets his friends."},
+{type:"text",q:"die Zeitung / liest / sie",a:"sie liest die zeitung",en:"She reads the newspaper."},{type:"text",q:"Deutsch / spricht / er",a:"er spricht deutsch",en:"He speaks German."},
+{type:"text",q:"seine Tasche / trägst / du",a:"du trägst seine tasche",en:"You carry his bag."},{type:"text",q:"spät / schläft / sie",a:"sie schläft spät",en:"She sleeps late."},
+{type:"text",q:"das Fenster / öffnet / er",a:"er öffnet das fenster",en:"He opens the window."}]},
+{title:"Part 7 – Find and correct the mistakes",items:[
+{type:"text",q:"Du sprechst Deutsch.",a:"du sprichst deutsch",en:"You speak German."},{type:"text",q:"Er fahrst nach Hause.",a:"er fährt nach hause",en:"He travels home."},
+{type:"text",q:"Sie leset ein Buch.",a:"sie liest ein buch",en:"She reads a book."},{type:"text",q:"Du esst einen Apfel. (This sentence is correct.)",a:"du isst einen apfel",en:"You eat an apple."},
+{type:"text",q:"Er schlaft acht Stunden.",a:"er schläft acht stunden",en:"He sleeps for eight hours."},{type:"text",q:"Du nehmt den Bus.",a:"du nimmst den bus",en:"You take the bus."},
+{type:"text",q:"Sie helft ihrer Mutter.",a:"sie hilft ihrer mutter",en:"She helps her mother."},{type:"text",q:"Er lauft schnell.",a:"er läuft schnell",en:"He runs quickly."},
+{type:"text",q:"Du seht einen Hund.",a:"du siehst einen hund",en:"You see a dog."},{type:"text",q:"Er gebt mir ein Buch.",a:"er gibt mir ein buch",en:"He gives me a book."}]}
+];
+const total=sections.reduce((n,s)=>n+s.items.length,0);
+let student="",results={},attempts={},firstWrong={},finished=false;
+const $=id=>document.getElementById(id);
+const key=()=>student.toLocaleLowerCase();
+const norm=s=>s.toLocaleLowerCase("de-DE").normalize("NFC").replace(/[.!?]/g,"").replace(/\s+/g," ").trim();
+function loadBoard(){try{return JSON.parse(localStorage.getItem("a1IrregularBoard")||"{}")}catch(e){return {}}}
+function saveBoard(){let b=loadBoard();b[key()]={name:student,correct:Object.values(results).filter(Boolean).length,total,finished,updated:new Date().toISOString()};localStorage.setItem("a1IrregularBoard",JSON.stringify(b));renderBoard()}
+function renderBoard(){let b=Object.values(loadBoard()).sort((a,c)=>(c.correct/c.total)-(a.correct/a.total)||c.correct-a.correct);$("leaderboard").innerHTML=b.length?`<table><thead><tr><th>Rank</th><th>Student</th><th>Correct</th><th>Progress</th><th>Status</th></tr></thead><tbody>${b.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${x.correct}/${x.total}</td><td>${Math.round(x.correct/x.total*100)}%</td><td>${x.finished?"Completed":"Working"}</td></tr>`).join("")}</tbody></table>`:'<p class="muted">No student results yet.</p>';if(!$("teacherArea").classList.contains("hidden"))renderTeacher()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderExercises(){
+ let html="",idx=0;
+ sections.forEach((sec,si)=>{html+=`<div class="section"><h2>${sec.title}</h2></div>`;
+ sec.items.forEach((it,ii)=>{let id=idx++;let val=results[id]?"✓ Completed":"Not completed";
+ html+=`<article class="question" id="q${id}"><div class="row" style="justify-content:space-between"><span><span class="qnum">${id+1}.</span><strong>${esc(it.q)}</strong></span><span class="pill" id="state${id}">${val}</span></div>`;
+ if(it.type==="choice"){html+=`<div class="options">${it.opts.map(o=>`<label class="option"><input type="radio" name="a${id}" value="${esc(o)}"> ${esc(o)}</label>`).join("")}</div>`}
+ else html+=`<div class="answer"><input type="text" id="a${id}" placeholder="${si===5?"Write the complete sentence":"Your answer"}" ${results[id]?"disabled":""}></div>`;
+ html+=`<div class="row" style="margin-top:10px"><button id="check${id}" onclick="checkAnswer(${id})" ${results[id]?"disabled":""}>Check answer</button><span class="feedback" id="fb${id}"></span></div><div class="translation" id="en${id}" style="${results[id]?"display:block":""}">English: ${esc(it.en)}</div></article>`;
+ });});
+ $("exercise").innerHTML=html;
+ // restore accepted choices and completed text entries
+ let j=0;sections.forEach(sec=>sec.items.forEach(it=>{if(results[j]&&it.type==="text"){$("a"+j).value=it.a}if(results[j]&&it.type==="choice"){let r=document.querySelector(`input[name="a${j}"][value="${CSS.escape(it.a)}"]`);if(r)r.checked=true}$("fb"+j).textContent=results[j]?"Correct!":"";$("fb"+j).className="feedback correct";j++}));
+ updateStats();
+}
+function allItems(){return sections.flatMap(s=>s.items)}
+function checkAnswer(id){if(results[id])return;let it=allItems()[id],value="";
+ if(it.type==="choice"){let r=document.querySelector(`input[name="a${id}"]:checked`);value=r?r.value:""}
+ else value=$("a"+id).value;
+ let ok=it.type==="choice"?value===it.a:norm(value)===norm(it.a);
+ attempts[id]=(attempts[id]||0)+1;
+ if(ok){results[id]=true;$("state"+id).textContent="✓ Completed";$("fb"+id).textContent="Correct!";$("fb"+id).className="feedback correct";$("en"+id).style.display="block";$("check"+id).disabled=true;let inp=$("a"+id);if(inp)inp.disabled=true;document.querySelectorAll(`input[name="a${id}"]`).forEach(x=>x.disabled=true)}
+ else{$("fb"+id).className="feedback wrong";$("fb"+id).textContent=attempts[id]===1?`Not quite. Correct answer: ${it.a}`:"Not correct. Try again — the answer is hidden.";firstWrong[id]=true}
+ saveBoard();updateStats();
+}
+function updateStats(){let n=Object.values(results).filter(Boolean).length;$("scoreNow").textContent=n;$("doneNow").textContent=n+"/"+total;$("percentNow").textContent=Math.round(n/total*100)+"%";$("progressBar").style.width=(n/total*100)+"%";$("finishBtn").disabled=n!==total;$("statusPill").textContent=finished?"Completed":n===total?"Ready to finish":"In progress"}
+function finish(){if(Object.values(results).filter(Boolean).length!==total)return;finished=true;$("finishMsg").textContent=" Excellent work! You completed every question.";saveBoard();updateStats()}
+function start(){let n=$("studentName").value.trim();if(!n){$("joinMsg").textContent="Please enter your name.";return}student=n;$("joinPanel").classList.add("hidden");$("studentArea").classList.remove("hidden");$("welcome").textContent="Welcome, "+student+"!";renderExercises();renderBoard();window.scrollTo({top:0,behavior:"smooth"})}
+$("startBtn").onclick=start;$("studentName").addEventListener("keydown",e=>{if(e.key==="Enter")start()});$("finishBtn").onclick=finish;$("refreshBoard").onclick=renderBoard;
+$("loginBtn").onclick=()=>{if($("teacherPin").value===TEACHER_PIN){$("teacherLogin").classList.add("hidden");$("teacherArea").classList.remove("hidden");$("teacherMsg").textContent="Teacher logged in.";renderTeacher()}else $("teacherMsg").textContent="Incorrect PIN."};
+function renderTeacher(){let b=Object.values(loadBoard()).sort((a,c)=>c.correct-a.correct);$("teacherTable").innerHTML=b.length?`<table><thead><tr><th>Student</th><th>Correct</th><th>Progress</th><th>Status</th><th>Last update</th></tr></thead><tbody>${b.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.correct}/${x.total}</td><td>${Math.round(x.correct/x.total*100)}%</td><td>${x.finished?"Completed":"Working"}</td><td>${new Date(x.updated).toLocaleString()}</td></tr>`).join("")}</tbody></table>`:"<p class='muted'>No results yet.</p>"}
+$("logoutBtn").onclick=()=>{$("teacherArea").classList.add("hidden");$("teacherLogin").classList.remove("hidden");$("teacherPin").value=""};
+$("resetBtn").onclick=()=>{if(confirm("Delete all student results saved in this browser?")){localStorage.removeItem("a1IrregularBoard");renderBoard();renderTeacher()}};
+renderBoard();
+</script>
+</body></html>
